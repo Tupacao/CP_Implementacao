@@ -1,0 +1,7 @@
+{
+    "C_Cpp.default.compilerPath": "c:\\mingw64\\bin\\gcc.exe",
+    "files.associations": {
+        "stdlib.h": "c",
+        "omp.h": "c"
+    }
+}

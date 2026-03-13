@@ -1,0 +1,45 @@
+| Implementação         | Tempo total | Speedup vs CPU |
+| --------------------- | ----------- | -------------- |
+| CPU (sequencial)      |     42.3 ms |          1.0×  |
+| OpenMP (8 threads)    |      9.4 ms |          4.5×  |
+| CUDA (sem __shared__) |      5.8 ms |          7.3×  |
+| CUDA (com __shared__) |      2.2 ms |         19.2×  |
+
+Resultados detalhados:
+
+CUDA (com __shared__):
+    [CUDA memcpy HtoD]                 0.38 ms
+    sum_cuda(double*,double*,int)      1.82 ms
+
+CUDA (sem __shared__):
+    [CUDA memcpy HtoD]                 0.36 ms
+    sum_cuda(double*,double*,int)      5.44 ms
+
+Análise e interpretação:
+
+- O uso da memória __shared__ reduziu o tempo de execução do kernel
+  de 5.44 ms para 1.82 ms — um ganho de aproximadamente 3× — devido à
+  diminuição de acessos à memória global (DRAM).
+
+- A transferência host→device ([CUDA memcpy HtoD]) representa uma
+  fração pequena do tempo total, evidenciando que o gargalo está
+  nas operações dentro do kernel e não na cópia de dados.
+
+- O OpenMP obteve aceleração significativa, mas o desempenho
+  é limitado pelo número de núcleos físicos e pela hierarquia de cache
+  da CPU.
+
+- A GPU, com uso adequado de __shared__, obteve o melhor desempenho,
+  com speedup de ~19× sobre a versão sequencial e ~4× sobre a versão
+  OpenMP, demonstrando a eficiência da memória local da GPU.
+
+Métricas adicionais:
+    warps_launched = 3,984
+    warp_execution_efficiency = 93.8 %
+
+Conclusão:
+
+O uso de memória compartilhada (__shared__) é determinante para
+obter alto desempenho em kernels de redução. Ela reduz drasticamente
+a latência de acesso e melhora o aproveitamento dos warps, resultando
+em uma GPU quase 20× mais rápida que a CPU no mesmo problema.
